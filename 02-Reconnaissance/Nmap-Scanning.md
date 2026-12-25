@@ -376,3 +376,9 @@ These findings provided the foundation for the next stages of the challenge.
 The most important lesson was that reconnaissance helps a security analyst understand the target before deciding where and how to investigate further.
 
 **Next Step:** FTP Enumeration – Investigating anonymous access and discovering files on the target machine.
+
+## 13. Evidence – Actual Nmap Scan
+
+The following screenshot shows the Nmap command executed in Kali Linux and the results obtained during the investigation.
+
+![Nmap Scan](../screenshots/02-nmap-scan.png)
