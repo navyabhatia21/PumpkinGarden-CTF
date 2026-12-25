@@ -345,4 +345,138 @@ After successfully connecting, I executed:
 ls -la
 ```
 
-This command displayed the contents of the current directory, including hidden files
+This command displayed the contents of the current directory, including hidden files.
+
+### What does `ls` mean?
+
+`ls` stands for list.
+
+It displays the names of files and directories.
+
+### What does `-l` mean?
+
+The `-l` option enables long listing format.
+
+It displays additional information such as:
+- Permissions.
+- Number of links.
+- File owner.
+- Group.
+- File size.
+- Modification date.
+- File or directory name.
+
+### What does `-a` mean?
+
+The `-a` option means all.
+
+It displays hidden files and directories as well as ordinary files.
+
+In Linux, filenames beginning with a dot are generally treated as hidden.
+
+### Why Did I Use `ls -la`?
+
+I wanted to examine the contents of the `scarecrow` home directory and identify any files that might contain useful information.
+
+The command revealed entries including:
+
+```text
+.bash_history
+.bash_logout
+.bashrc
+note.txt
+.profile
+```
+
+The presence of `note.txt` was particularly interesting because it could contain additional information relevant to the challenge.
+
+This led to the next stage of investigation.
+
+---
+
+## 11. Understanding the Home Directory
+
+Every Linux user normally has a home directory.
+
+It is the user's personal directory where files and configuration settings are stored.
+
+For example:
+
+```text
+/home/scarecrow/
+```
+
+The tilde symbol `~` represents the current user's home directory.
+
+Therefore, when the terminal displayed:
+
+```text
+scarecrow@Pumpkin:~$
+```
+
+it indicated that I was working inside the `scarecrow` user's home directory.
+
+---
+
+## 12. Key Findings
+
+| Investigation | Result |
+|---|---|
+| SSH service | Accessible |
+| SSH port | 3535 |
+| Target IP | 192.168.56.107 |
+| Username | scarecrow |
+| Authentication | Successfully completed |
+| Remote hostname | Pumpkin |
+| Initial directory | User's home directory |
+| Files discovered | `.bash_history`, `.bashrc`, `note.txt`, etc. |
+
+---
+
+## 13. Evidence and Screenshots
+
+### Screenshot – SSH Connection and Remote Login
+
+This screenshot shows:
+
+- The Base64 decoding result.
+- The SSH command.
+- The host authenticity warning.
+- The SSH password prompt.
+- The successful remote login.
+- The remote Linux terminal.
+- The `ls -la` command and its output.
+
+![SSH Scarecrow](../screenshots/07-ssh-scarecrow.png)
+
+**Security note:** Before publishing, ensure the screenshot does not expose your actual password or other sensitive authentication information.
+
+---
+
+## 14. Cybersecurity Concepts Learned
+
+This stage helped me understand:
+
+1. **SSH:** Secure remote communication between computers.
+2. **Authentication:** Verifying a user's identity before granting access.
+3. **Host keys:** Cryptographic identification of SSH servers.
+4. **Fingerprints:** Representations used to verify cryptographic keys.
+5. **Non-standard ports:** Connecting to services running on custom ports.
+6. **Linux shell:** Interacting with a remote operating system through commands.
+7. **User accounts:** Understanding that different accounts have different permissions.
+8. **Home directories:** Understanding where Linux users store their personal files.
+9. **Linux enumeration:** Exploring files and directories to gather information.
+
+---
+
+## 15. Conclusion
+
+The SSH stage was an important milestone in the PumpkinGarden CTF.
+
+After identifying the SSH service through Nmap and discovering the credentials through Base64 decoding, I successfully established a remote connection using the `scarecrow` account.
+
+This gave me access to the target's Linux shell and allowed me to begin investigating its internal files and user permissions.
+
+The most important lesson was understanding how reconnaissance, information discovery and authentication work together during a security investigation.
+
+**Next Step:** Linux Enumeration – Investigating the files and notes available to the `scarecrow` user.
