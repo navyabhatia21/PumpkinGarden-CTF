@@ -1,394 +1,197 @@
-# PumpkinGarden CTF – Linux Privilege Escalation Walkthrough
+# 🎃 PumpkinGarden CTF – Complete Walkthrough
 
-## 1. Project Overview
+## 1. Introduction
 
-**Challenge:** PumpkinGarden (Mission-Pumpkin)  
-**Difficulty:** Beginner  
-**Platform:** VirtualBox  
-**Attacker Machine:** Kali Linux  
-**Target Machine:** Mission-Pumpkin  
-**Tools Used:** Nmap, FTP, cURL, SSH, Linux commands, Base64
+PumpkinGarden is a beginner-level Capture The Flag (CTF) cybersecurity challenge designed to introduce fundamental Linux security, network reconnaissance, service enumeration and privilege escalation concepts.
 
-### Objective
+In this challenge, I used Kali Linux to investigate a target virtual machine named PumpkinGarden.
 
-The objective of this Capture The Flag (CTF) challenge was to enumerate a target Linux machine, discover exposed services, investigate available files, obtain SSH access and explore privilege escalation opportunities to retrieve the final challenge key.
+The objective was to explore the target machine, identify exposed services, discover hidden information, obtain access to different user accounts and investigate the permissions required to retrieve the final challenge key.
 
-This walkthrough documents the commands used, their purpose, observations and the investigation process.
+This repository documents my complete investigation, including the commands used, explanations of their syntax, observations, findings and the purpose behind every step.
 
-**Note:** This activity was performed in an isolated, intentionally vulnerable CTF lab environment.
+**The aim is not just to show which commands were executed, but also to explain why they were executed and what their results mean.**
 
 ---
 
-## 2. Lab Setup and Target Identification
+## 2. Objectives
 
-The target machine was running inside Oracle VirtualBox.
+The main objectives of this CTF were:
 
-Target IP address:
+- Understand network reconnaissance.
+- Identify open ports and running services.
+- Explore FTP services and anonymous access.
+- Investigate web servers and discover hidden directories.
+- Understand information disclosure.
+- Decode Base64-encoded information.
+- Establish remote connections using SSH.
+- Explore Linux files, directories and user accounts.
+- Understand Linux permissions and sudo privileges.
+- Investigate privilege escalation.
+- Retrieve the final challenge key.
+
+---
+
+## 3. Lab Environment
+
+The challenge was performed in a virtualized environment.
+
+| Component | Details |
+|---|---|
+| Attacking machine | Kali Linux |
+| Target machine | PumpkinGarden |
+| Virtualization software | Oracle VirtualBox |
+| Target IP address | 192.168.56.107 |
+| FTP port | 21 |
+| Web server port | 1515 |
+| SSH port | 3535 |
+
+### Network Setup
+
+Kali Linux was used as the attacking machine, while PumpkinGarden was the target machine.
+
+The target IP address was identified as:
 
 `192.168.56.107`
 
-The Kali Linux machine was used as the attacking machine.
-
-### Step 1: Network Scanning with Nmap
-
-**Command:**
-
-```bash
-sudo nmap -sC -sV -p- 192.168.56.107
-```
-
-**Explanation:**
-
-- `sudo`: Runs Nmap with administrative privileges.
-- `nmap`: Network scanning and enumeration tool.
-- `-sC`: Runs Nmap's default script set.
-- `-sV`: Detects service versions running on open ports.
-- `-p-`: Scans all TCP ports.
-- `192.168.56.107`: IP address of the target machine.
-
-**Why did I use this command?**
-
-I started with a full TCP port scan to identify which services were exposed by the target machine.
-
-**Observations:**
-
-The scan identified the following interesting services:
-
-- Port 21 – FTP
-- Port 1515 – HTTP
-- Port 3535 – SSH
-
-These services provided possible entry points for further enumeration.
-
-**Screenshot:** `Screenshots/01-nmap-scan.png`
+All testing was conducted within the intentionally vulnerable CTF lab environment.
 
 ---
 
-## 3. FTP Enumeration and Anonymous Access
+## 4. Tools and Technologies Used
 
-### Step 2: Connecting to the FTP Service
-
-**Command:**
-
-```bash
-ftp 192.168.56.107
-```
-
-**Explanation:**
-
-- `ftp`: Starts the FTP client.
-- `192.168.56.107`: Connects to the target's FTP service.
-
-During the connection, I discovered that anonymous FTP access was available.
-
-I used the anonymous username to log in.
-
-**Why is this important?**
-
-Anonymous FTP access can expose files without requiring a normal user account. This can provide useful information during reconnaissance.
-
-### Step 3: Downloading the Available File
-
-**Command:**
-
-```bash
-get note.txt
-```
-
-**Explanation:**
-
-- `get`: Downloads a file from the FTP server.
-- `note.txt`: The file I wanted to retrieve.
-
-After downloading the file, I exited FTP.
-
-```bash
-ftp> quit
-```
-
-### Step 4: Reading the Downloaded File
-
-**Command:**
-
-```bash
-cat note.txt
-```
-
-**Explanation:**
-
-- `cat`: Displays the contents of a file.
-- `note.txt`: The downloaded file.
-
-**Observation:**
-
-The note contained a clue directing me to look for a route map to PumpkinGarden.
-
-This suggested that I needed to investigate the web service further.
-
-**Screenshot:** `Screenshots/02-ftp-access.png`
+| Tool / Technology | Purpose |
+|---|---|
+| Kali Linux | Linux-based penetration testing environment |
+| Nmap | Network scanning and service identification |
+| FTP | Accessing and downloading files from the FTP server |
+| curl | Communicating with the web server through the command line |
+| Firefox | Exploring the target website |
+| SSH | Establishing remote connections |
+| Linux Terminal | Executing commands and investigating the target |
+| Base64 | Decoding encoded information |
+| Oracle VirtualBox | Running the virtual machines |
 
 ---
 
-## 4. Web Enumeration
+## 5. Methodology
 
-### Step 5: Inspecting the HTTP Service
+The investigation followed a systematic approach.
 
-**Command:**
+### Phase 1: Network Reconnaissance
+Identifying the target machine, scanning its ports and discovering available services.
 
-```bash
-curl http://192.168.56.107:1515/
-```
+### Phase 2: FTP Enumeration
+Investigating the FTP service, checking anonymous access and downloading available files.
 
-**Explanation:**
+### Phase 3: Web Enumeration
+Exploring the HTTP service, inspecting webpage source code and identifying exposed directories and files.
 
-- `curl`: Makes HTTP requests from the terminal.
-- `http://`: Specifies the HTTP protocol.
-- `192.168.56.107`: Target IP.
-- `1515`: HTTP service port.
-- `/`: Requests the website's root page.
+### Phase 4: Information Discovery
+Locating the hidden clue and understanding how Base64 encoding was used.
 
-**Why did I use curl?**
+### Phase 5: SSH Authentication
+Using the discovered information to investigate remote access to the target machine.
 
-I wanted to inspect the HTTP response and the HTML source code rather than only viewing the webpage in a browser.
+### Phase 6: Linux Enumeration
+Exploring user directories, hidden files, notes and account permissions.
 
-**Observation:**
+### Phase 7: Privilege Escalation
+Investigating sudo permissions and the access available to different user accounts.
 
-The website contained a clue about finding the route map to PumpkinGarden somewhere under the hood.
-
-### Step 6: Inspecting the Web Directory
-
-I opened the following URL in the browser:
-
-```text
-http://192.168.56.107:1515/img/
-```
-
-The directory listing revealed several files and a directory named:
-
-```text
-hidden_secret/
-```
-
-I then investigated:
-
-```text
-http://192.168.56.107:1515/img/hidden_secret/
-```
-
-Inside this directory, I discovered:
-
-```text
-clue.txt
-```
-
-**Why is directory enumeration important?**
-
-Web servers sometimes expose directory listings containing files and folders that are not linked directly from the main webpage.
-
-These resources may contain clues or other useful information.
-
-### Step 7: Retrieving and Decoding the Clue
-
-I opened the discovered `clue.txt` file and found an encoded string.
-
-I used Base64 decoding to understand its contents.
-
-**Command:**
-
-```bash
-echo 'BASE64_ENCODED_TEXT' | base64 -d
-```
-
-**Explanation:**
-
-- `echo`: Prints the supplied text.
-- `|`: Sends the output of one command to another command.
-- `base64`: Base64 encoding and decoding utility.
-- `-d`: Decodes Base64 input.
-
-**Observation:**
-
-The decoded clue provided information that helped me identify the next SSH investigation step.
-
-**Screenshot:** `Screenshots/03-web-enumeration.png`
+### Phase 8: Final Key Retrieval
+Accessing the challenge's final key file through the permitted command.
 
 ---
 
-## 5. SSH Access and User Enumeration
+## 6. Investigation Findings
 
-### Step 8: Connecting Through SSH
+During the initial network scan, three important services were identified.
 
-The challenge revealed SSH access on port 3535.
+| Port | Service | Observation |
+|---|---|---|
+| 21 | FTP | Anonymous FTP access was available |
+| 1515 | HTTP | Apache web server was running |
+| 3535 | SSH | Remote SSH access was available |
 
-**Command:**
+Further investigation revealed:
 
-```bash
-ssh scarecrow@192.168.56.107 -p 3535
-```
-
-**Explanation:**
-
-- `ssh`: Secure Shell client.
-- `scarecrow`: Username.
-- `192.168.56.107`: Target machine IP.
-- `-p 3535`: Specifies the non-default SSH port.
-
-After authentication, I gained access to the target as the `scarecrow` user.
-
-### Step 9: Listing Hidden and Normal Files
-
-**Command:**
-
-```bash
-ls -la
-```
-
-**Explanation:**
-
-- `ls`: Lists files and directories.
-- `-l`: Displays detailed information such as permissions and ownership.
-- `-a`: Includes hidden files.
-
-This helped me inspect the user's home directory, including hidden configuration files.
-
-### Step 10: Checking Sudo Permissions
-
-**Command:**
-
-```bash
-sudo -l
-```
-
-**Explanation:**
-
-- `sudo`: Runs commands with elevated privileges when authorized.
-- `-l`: Lists the commands the current user is allowed to run using sudo.
-
-**Observation:**
-
-The `scarecrow` account was not permitted to execute sudo commands.
-
-This indicated that I needed to investigate another account or privilege path.
-
-**Screenshot:** `Screenshots/04-ssh-scarecrow.png`
+- An accessible FTP file named `note.txt`.
+- A web directory containing publicly listed files.
+- A directory named `hidden_secret`.
+- A file named `clue.txt`.
+- Base64-encoded information.
+- Remote access to the `scarecrow` account.
+- A note directing the investigation towards `goblin` and `LordPumpkin`.
+- Sudo permission differences between user accounts.
+- A final key file located at `/root/PumpkinGarden_Key`.
 
 ---
 
-## 6. Investigating the Second User
+## 7. Important Cybersecurity Concepts Learned
 
-### Step 11: Reading the Note
+This challenge provided practical exposure to the following concepts:
 
-**Command:**
+**Network Reconnaissance:** Gathering information about a target system before further investigation.
 
-```bash
-cat note.txt
-```
+**Port Scanning:** Identifying which communication ports are open on a machine.
 
-The note contained another clue mentioning the `goblin` user and a secret key associated with the `LordPumpkin` root user.
+**Service Enumeration:** Discovering the services and versions running on exposed ports.
 
-This provided a direction for further investigation.
+**Anonymous FTP:** Understanding how improperly restricted file-transfer access can expose information.
 
-### Step 12: Connecting as Goblin
+**Information Disclosure:** Identifying sensitive or useful information exposed through publicly accessible files and directories.
 
-**Command:**
+**Base64 Encoding:** Understanding how encoded information can be converted back into readable text.
 
-```bash
-ssh goblin@192.168.56.107 -p 3535
-```
+**SSH Authentication:** Learning how remote Linux access works.
 
-**Explanation:**
+**Linux Enumeration:** Investigating files, directories, users and permissions.
 
-This command establishes an SSH connection using the `goblin` username on port 3535.
+**Privilege Escalation:** Understanding how permissions can allow an account to perform actions with higher privileges.
 
-After successful authentication, I accessed the target as the `goblin` user.
-
-### Step 13: Checking Goblin's Sudo Permissions
-
-**Command:**
-
-```bash
-sudo -l
-```
-
-**Observation:**
-
-The output showed that `goblin` had broad sudo permissions, with an exception for `/bin/su`.
-
-This was an important discovery because it revealed that the second user had privileges that the first user did not have.
-
-**Screenshot:** `Screenshots/05-ssh-goblin-sudo.png`
+**Sudo Permissions:** Learning how Linux controls which commands users can execute with elevated privileges.
 
 ---
 
-## 7. Retrieving the Final Challenge Key
+## 8. Repository Structure
 
-### Step 14: Accessing the Challenge Key File
+This repository is divided into individual sections so that each stage of the investigation can be understood independently.
 
-**Command:**
+1. Introduction and lab setup
+2. Network reconnaissance using Nmap
+3. FTP enumeration
+4. Web server enumeration
+5. Base64 decoding
+6. SSH access
+7. Linux enumeration
+8. Sudo permissions and privilege escalation
+9. Final key retrieval
 
-```bash
-sudo cat /root/PumpkinGarden_Key
-```
+Each section will include:
 
-**Explanation:**
-
-- `sudo`: Executes the command with authorized elevated privileges.
-- `cat`: Displays the contents of a file.
-- `/root/`: Refers to the root user's home directory.
-- `PumpkinGarden_Key`: The challenge key file.
-
-Since the `goblin` account had the required sudo permission, I could read the file.
-
-The output was a Base64-encoded value.
-
-### Step 15: Decoding the Final Key
-
-**Command:**
-
-```bash
-echo 'BASE64_ENCODED_TEXT' | base64 -d
-```
-
-**Explanation:**
-
-I used the Base64 decoder to convert the encoded output into readable text.
-
-**Result:**
-
-The challenge displayed a successful completion message.
-
-**Screenshot:** `Screenshots/06-final-key.png`
-
----
-
-## 8. Key Learnings
-
-Through this challenge, I practised:
-
-1. Network reconnaissance using Nmap.
-2. Identifying exposed services and service versions.
-3. Enumerating FTP and identifying anonymous access.
-4. Downloading and inspecting files from an FTP server.
-5. Inspecting HTTP responses using cURL.
-6. Discovering exposed web directories.
-7. Decoding Base64-encoded information.
-8. Connecting to remote Linux systems using SSH.
-9. Inspecting Linux files and permissions.
-10. Understanding sudo privileges and user enumeration.
-11. Retrieving a protected file through an authorized privilege path.
+- Objective of the step.
+- Explanation of the underlying concept.
+- Exact command used.
+- Detailed explanation of every command component.
+- Reason for executing the command.
+- Actual observations and output.
+- Interpretation of the findings.
+- Relevant screenshots.
+- Key takeaways.
 
 ---
 
 ## 9. Conclusion
 
-This CTF helped me understand how different enumeration techniques can be combined to investigate a Linux system.
+PumpkinGarden was a valuable hands-on learning experience that helped me understand how different Linux and network security concepts work together during a security investigation.
 
-I followed a systematic approach: starting with network scanning, identifying exposed services, investigating FTP and HTTP resources, following discovered clues, accessing SSH accounts and examining sudo permissions.
+One of the most important lessons from this challenge was that successful security enumeration requires more than simply running tools. It involves understanding the information returned by each tool, identifying useful clues and using those findings to decide the next investigative step.
 
-The most important lesson was that successful enumeration is not just about running tools. It is about understanding their output, connecting discoveries and deciding what to investigate next.
+This project strengthened my understanding of Linux fundamentals, network services, remote authentication, file permissions and privilege escalation.
 
-**Status:** PumpkinGarden CTF completed.
+**This repository serves as a detailed record of my practical learning and investigation process.**
 
 ---
 
-*Disclaimer: This walkthrough is for educational purposes and documents activity performed in an authorized CTF environment.*
+**Disclaimer:** This walkthrough documents an educational CTF exercise conducted in an isolated, intentionally vulnerable virtual lab. All testing was performed for learning and cybersecurity practice.
